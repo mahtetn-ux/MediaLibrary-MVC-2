@@ -1,4 +1,9 @@
 <?php
+
+namespace App\DB;
+
+use PDO;
+
 //System Path(for php)
 if (!defined('BASE_PATH')) {
     define('BASE_PATH', dirname(__DIR__));
@@ -6,7 +11,7 @@ if (!defined('BASE_PATH')) {
 
 // browser path (for css, js, images)
 if (!defined('BASE_URL')) {
-    define('BASE_URL', '/ITVisionHub/media library');
+    define('BASE_URL', '/MediaLibraryTest');
 }
 class Database
 {

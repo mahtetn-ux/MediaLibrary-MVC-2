@@ -1,64 +1,155 @@
-
 <?php
-/**
- * Main application entry point.
- * Initializes dependencies, services, and application routing.
- */
-/*
-//Report simple running errors
-error_reporting(E_ALL);
-//Make sure they are on screen
-ini_set('display_errors',1);
-//HTML formatted errors
-ini_set('html_errors',1);
-        OR
-use @ in front of error
-*/
+
+use App\Service\CatalogService;
+use App\Service\FormatService;
+use App\Service\UserService;
+
+use  App\Controller\CatalogController;
+use App\Controller\SuggestController;
+use App\Controller\DetailsController;
+use App\Controller\AuthController;
+
+use App\Controller\api\CatalogApiController;
+use App\Controller\Api\DetailsApiController;
+use App\Controller\Api\SuggestApiController;
+
+use App\Helper\Auth;
+
+
 define('BASE_PATH', dirname(__DIR__));
 
 require_once BASE_PATH . '/vendor/autoload.php';
-require_once BASE_PATH . '/inc/Database.php';
-require_once BASE_PATH . '/inc/CustomPath.php';
 
-use Dotenv\Dotenv;
-$dotenv = Dotenv::createImmutable(dirname(__DIR__));
+session_start();
+
+// require_once BASE_PATH . '/inc/Database.php';
+// require_once BASE_PATH . '/inc/CustomPath.php';
+
+$catalogService = new CatalogService();
+$formatService = new FormatService();
+$userService = new UserService();
+
+$catalogController = new CatalogController($catalogService);
+$suggestController = new SuggestController($formatService);
+$detailsController = new DetailsController($catalogService);
+$authController = new AuthController($userService);
+
+$catalogApiController = new CatalogApiController($catalogService);
+$detailsApiController = new DetailsApiController($catalogService);
+$suggestApiController = new SuggestApiController();
+/*
+|--------------------------------------------------------------------------
+| PATH INFO
+|--------------------------------------------------------------------------
+*/
+
+$dotenv = Dotenv\Dotenv::createImmutable(BASE_PATH);
 $dotenv->load();
 
-/*BUILD SHARED OBJECTS*/
+$path = $_SERVER['PATH_INFO'] ?? null;
 
-$db = Database::getConnection();
+if ($path === null) {
+    $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    $basePath = rtrim(dirname($scriptName), '/');
 
-/* Repositories */
-$catalogRepo = new CatalogRepository($db);
-$formatRepo  = new FormatRepository($db);
+    if ($basePath !== '' && $basePath !== '/') {
+        $path = substr($requestUri, strlen($basePath));
+    } else {
+        $path = $requestUri;
+    }
+}
 
-/* Services */
-$catalogService = new CatalogService($catalogRepo);
-$formatService  = new FormatService($formatRepo);
+$path = '/' . trim($path, '/');
+// var_dump($path);
+// exit;
 
-/*ROUTING */
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+*/
+
+if ($path === '/api/catalog') {
+    Auth::requireLogin();
+    $catalogApiController->index();
+    exit;
+}
+
+if (preg_match('#^/api/details(?:/(\d+))?$#', $path, $matches)) {
+    if (!empty($matches[1])) {
+        $_GET['id'] = $matches[1];
+    }
+
+    $detailsApiController->show();
+    exit;
+}
+
+if ($path === '/api/suggest') {
+    $suggestApiController->submit();
+    exit;
+}
+
+/*
+|--------------------------------------------------------------------------
+| AUTH API ROUTES (NEW)
+|--------------------------------------------------------------------------
+*/
+
+if ($path === '/auth/login') {
+    $authController->login();
+    exit;
+}
+
+if ($path === '/auth/register') {
+    $authController->register();
+    exit;
+}
+
+if ($path === '/auth/logout') {
+    $authController->logout();
+    exit;
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| WEB ROUTES
+|--------------------------------------------------------------------------
+*/
 
 $page = $_GET['page'] ?? 'home';
 
 switch ($page) {
 
-    case 'details':
-        $controller = new DetailsController($catalogService);
-        $controller->show();
-        break;
-
-    case 'suggest':
-        $controller = new SuggestController($formatService);
-        $controller->index();
-        break;
-
     case 'catalog':
-        $controller = new CatalogController($catalogService);
-        $controller->index();
+        Auth::requireLogin();
+        $catalogController->index();
+        break;
+    case 'suggest':
+        Auth::requireLogin();
+        $suggestController->index();
         break;
 
-    default: // HOME PAGE
-        $controller = new CatalogController($catalogService);
-        $controller->home();
-}
+    case 'details':
+        Auth::requireLogin();
+        $detailsController->show();
+        break;
 
+    case 'login':
+        $authController->login();
+        break;
+
+    case 'register':
+        $authController->register();
+        break;
+
+    case 'logout':
+        $authController->logout();
+        break;
+
+    default:
+        $catalogController->home();
+        break;
+}

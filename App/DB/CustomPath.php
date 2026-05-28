@@ -4,9 +4,12 @@ spl_autoload_register(function ($class) {
     $baseDir = dirname(__DIR__) . '/';
 
     $paths = [
-        'Controller/',
-        'Model/Service/',
-        'Model/Repository/',
+        'App/Controller/',
+        'App/Controller/api/',
+        'App/Controller/Traits/',
+        'App/Service/',
+        'App/Repository/',
+        'App/Contract/',
         'view/',           // ItemView lives here
         'inc/',             // Database, helpers if class-based
     ];

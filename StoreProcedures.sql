@@ -32,7 +32,7 @@ SELECT
 FROM view_catalog
 ORDER BY RAND()
 LIMIT 4;
-
+ 
 
 
 -- =========================================

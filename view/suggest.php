@@ -6,8 +6,7 @@
         <h1>Suggest a median items</h1>
         <br><br>
         <?php
-        if (isset($_GET["status"]) && $_GET["status"] == "thanks") 
-        {
+        if (isset($_GET["status"]) && $_GET["status"] == "thanks") {
             echo "<p>Thanks for the email! I&rsquo;ll check out your suggestion shortly!</p>";
         } else {
 
@@ -28,8 +27,7 @@
                         type="text"
                         id="name"
                         name="name"
-                        value="<?php if (isset($name)) echo $name; ?>"
-                    >
+                        value="<?php if (isset($name)) echo $name; ?>">
                 </div>
 
                 <div class="form-group">
@@ -38,8 +36,7 @@
                         type="text"
                         id="email"
                         name="email"
-                        value="<?php if (isset($email)) echo $email; ?>"
-                    >
+                        value="<?php if (isset($email)) echo $email; ?>">
                 </div>
 
                 <div class="form-group">
@@ -67,8 +64,7 @@
                         type="text"
                         id="title"
                         name="title"
-                        value="<?php if (isset($title)) echo $title; ?>"
-                    >
+                        value="<?php if (isset($title)) echo $title; ?>">
                 </div>
 
                 <div class="form-group">
@@ -127,15 +123,15 @@
                         type="text"
                         id="year"
                         name="year"
-                        value="<?php if (isset($year)) echo $year; ?>"
-                    >
+                        value="<?php if (isset($year)) echo $year; ?>">
                 </div>
 
                 <div class="form-group">
                     <label for="details">Additional Details</label>
-                    <textarea name="details" id="details"><?php
+                    <textarea name="details" id="details">
+                        <?php
                         if (isset($details)) echo htmlspecialchars($_POST['details']);
-                    ?></textarea>
+                        ?></textarea>
                 </div>
 
                 <div class="form-group" style="display:none">

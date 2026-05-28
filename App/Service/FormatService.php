@@ -1,23 +1,26 @@
 <?php
 
+namespace App\Service;
+
+use App\Repository\FormatRepository;
+use App\DB\Database;
+
+// require_once __DIR__ . '/../../inc/Database.php';
+// require_once __DIR__ . '/../Contract/FormatRepositoryInterface.php';
+// require_once __DIR__ . '/../Repository/FormatRepository.php';
+
+
 /**
  * Handles format-related business logic and manages
  * communication between controllers and repositories.
  */
 
-class FormatService
+class FormatService extends BaseService
 {
-    private FormatRepositoryInterface $repo;
-
-    public function __construct(?FormatRepositoryInterface $repo = null)
+    protected function makeDefaultRepository()
     {
-        // Create default repository if none is provided
-        if ($repo === null) {
-            $db = Database::getConnection();
-            $repo = new FormatRepository($db);
-        }
-
-        $this->repo = $repo;
+        $db = Database::getConnection();
+        return new FormatRepository($db);
     }
 
     // Get format dropdown data

@@ -1,29 +1,58 @@
-<?php require BASE_PATH . '/view/layout/header.php'; ?>
+<?php
+
+use View\ItemView;
+
+require BASE_PATH . '/view/layout/header.php';  ?>
+
+<?php
+$pageTitle = $pageTitle ?? 'Catalog';
+$totalItems = $totalItems ?? 0;
+$foundInFullCatalog = $foundInFullCatalog ?? 0;
+$search = $search ?? '';
+$section = $section ?? '';
+$catalog = $catalog ?? [];
+?>
+
+
+
+
 
 <div class="section catalog page">
 	<div class="wrapper">
 
 		<h1>
 			<?php
-			if (!empty($search)) {
-				echo 'Search results for "' . htmlspecialchars($search) . '"';
 
-				if (!empty($section)) {
-					echo ' in ' . ucfirst($section);
+			$isSearching = !empty($search);
+			$hasSection  = !empty($section);
+
+			$title = '';
+
+			if ($isSearching) {
+
+				$safeSearch = htmlspecialchars($search);
+
+				$title = "Search results for \"{$safeSearch}\"";
+
+				if ($hasSection) {
+					$title .= ' in ' . ucfirst($section);
 				}
 			} else {
-				if (!empty($section)) {
-					echo "<a href='index.php?page=catalog'>Full Catalog</a> &gt; ";
+
+				if ($hasSection) {
+					$title .= "<a href='index.php?page=catalog'>Full Catalog</a> &gt; ";
 				}
 
-				echo htmlspecialchars($pageTitle);
+				$title .= htmlspecialchars($pageTitle);
 			}
+
+			echo $title;
 			?>
 		</h1>
 
-		<?php if ($total_items < 1): ?>
+		<?php if ($totalItems < 1): ?>
 
-			<?php if (!empty($section) && $found_in_full_catalog > 0): ?>
+			<?php if (!empty($section) && $foundInFullCatalog > 0): ?>
 
 				<p>You are searching in the wrong section. Please check again.</p>
 
@@ -60,5 +89,6 @@
 
 	</div>
 </div>
+
 
 <?php require BASE_PATH . '/view/layout/footer.php'; ?>
