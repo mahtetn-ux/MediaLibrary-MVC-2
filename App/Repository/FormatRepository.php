@@ -5,8 +5,12 @@ namespace App\Repository;
 use App\Contract\FormatRepositoryInterface;
 use PDO;
 
-class FormatRepository extends BaseQueryRepository implements FormatRepositoryInterface
+class FormatRepository extends BaseRepository implements FormatRepositoryInterface
 {
+    public function __construct(PDO $db)
+    {
+        parent::__construct($db, 'formats');
+    }
     public function get_format_drop_down($category = null): array
     {
         $stmt = $this->execute(

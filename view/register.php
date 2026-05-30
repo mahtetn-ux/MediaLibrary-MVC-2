@@ -5,11 +5,21 @@
 
         <h2>Create Account</h2>
         <p class="auth-subtitle">Join the Media Library </p>
+        <?php
 
+        $errors = $_SESSION['errors'] ?? [];
+        $old = $_SESSION['old'] ?? [];
+        $success = $_SESSION['success'] ?? null;
+
+        unset($_SESSION['errors']);
+        unset($_SESSION['old']);
+        unset($_SESSION['success']);
+
+        ?>
 
         <?php if (!empty($success)): ?>
             <div class="auth-success">
-                Registration successful!
+                <?= htmlspecialchars($success) ?>
                 <a href="index.php?page=login">Login here</a>
             </div>
         <?php endif; ?>
@@ -19,11 +29,12 @@
             <div class="auth-group">
                 <label>Name</label>
 
-                <input type="text" name="name">
+                <input type="text" name="name" value="<?= htmlspecialchars($old['name'] ?? '') ?>">
 
-                <?php if (!empty($error['name'])): ?>
+
+                <?php if (!empty($errors['name'])): ?>
                     <small style="color:red">
-                        <?= htmlspecialchars($error['name']) ?>
+                        <?= htmlspecialchars($errors['name']) ?>
                     </small>
                 <?php endif; ?>
             </div>
@@ -31,11 +42,12 @@
             <div class="auth-group">
                 <label>Email</label>
 
-                <input type="email" name="email">
+                <input type="email" name="email" value="<?= htmlspecialchars($old['email'] ?? '') ?>">
 
-                <?php if (!empty($error['email'])): ?>
+
+                <?php if (!empty($errors['email'])): ?>
                     <small style="color:red">
-                        <?= htmlspecialchars($error['email']) ?>
+                        <?= htmlspecialchars($errors['email']) ?>
                     </small>
                 <?php endif; ?>
             </div>
@@ -45,9 +57,9 @@
 
                 <input type="password" name="password">
 
-                <?php if (!empty($error['password'])): ?>
+                <?php if (!empty($errors['password'])): ?>
                     <small style="color:red">
-                        <?= htmlspecialchars($error['password']) ?>
+                        <?= htmlspecialchars($errors['password']) ?>
                     </small>
                 <?php endif; ?>
             </div>
@@ -57,9 +69,9 @@
 
                 <input type="password" name="confirm_password">
 
-                <?php if (!empty($error['confirm_password'])): ?>
+                <?php if (!empty($errors['confirm_password'])): ?>
                     <small style="color:red">
-                        <?= htmlspecialchars($error['confirm_password']) ?>
+                        <?= htmlspecialchars($errors['confirm_password']) ?>
                     </small>
                 <?php endif; ?>
             </div>

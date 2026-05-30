@@ -2,10 +2,12 @@
 
 namespace App\Repository;
 
+use App\Contract\BaseInterface;
+use App\Exception\DatabaseException;
 use PDO;
 use PDOStatement;
 
-abstract class BaseRepository
+abstract class BaseRepository implements BaseInterface
 {
     protected PDO $db;
     protected string $table;
@@ -18,8 +20,20 @@ abstract class BaseRepository
 
     protected function execute(string $sql, array $params = []): PDOStatement
     {
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
+        try {
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute($params);
+
+            return $stmt;
+        } catch (\PDOException $e) {
+
+            throw new DatabaseException(
+                $e->getMessage(),
+                0,
+                $e
+            );
+        }
         return $stmt;
     }
 

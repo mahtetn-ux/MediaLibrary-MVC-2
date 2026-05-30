@@ -6,62 +6,54 @@ use App\Service\UserService;
 use App\Request\LoginRequest;
 use App\Request\RegisterRequest;
 
-class AuthController
+class AuthController extends BaseController
 {
-    public function __construct(private UserService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(
+        private UserService $service
+    ) {}
 
     public function login(): void
     {
         $section = "login";
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
             $request = LoginRequest::fromArray($_POST);
+
             $response = $this->service->login($request);
 
-            if ($response->success) {
-                $user = $response->data;
+            $this->loginUser($response->data);
 
-                session_start();
-                $_SESSION['user_id'] = $user->getId();
-                $_SESSION['user_name'] = $user->getName();
-
-                header("Location: index.php?page=catalog");
-                exit;
-            }
-
-            $error = $response->errors;
+            $this->redirect("index.php?page=catalog");
         }
 
-        require BASE_PATH . '/view/login.php';
+        $this->view('login', compact('section'));
     }
 
     public function register(): void
     {
         $section = "register";
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
             $request = RegisterRequest::fromArray($_POST);
-            $response = $this->service->register($request);
 
-            if ($response->success) {
-                header("Location: index.php?page=login");
-                exit;
-            }
+            $this->service->register($request);
 
-            $error = $response->errors;
+            $this->redirectWithSuccess(
+                "index.php?page=register",
+                "Registration successful!"
+            );
         }
 
-        require BASE_PATH . '/view/register.php';
+        $this->view('register', compact('section'));
     }
-    public function logout()
+
+    public function logout(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
         $_SESSION = [];
         session_destroy();
-        header("Location: index.php?page=login");
-        exit;
+
+        $this->redirect("index.php?page=login");
     }
 }

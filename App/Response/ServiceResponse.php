@@ -4,7 +4,7 @@ namespace App\Response;
 
 class ServiceResponse
 {
-    public function __construct(
+    private function __construct(
         public bool $success,
         public mixed $data = null,
         public array $errors = [],
@@ -19,5 +19,19 @@ class ServiceResponse
     public static function fail(array $errors = [], string $message = ''): self
     {
         return new self(false, null, $errors, $message);
+    }
+    public function isSuccess(): bool
+    {
+        return $this->success;
+    }
+
+    public function getData(): mixed
+    {
+        return $this->data;
+    }
+
+    public function getErrors(): array
+    {
+        return $this->errors;
     }
 }

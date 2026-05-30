@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Contract\CatalogRepositoryInterface;
+use App\Mapper\CatalogMapper;
 use PDO;
 
 class CatalogRepository extends BaseRepository implements CatalogRepositoryInterface
@@ -15,6 +16,8 @@ class CatalogRepository extends BaseRepository implements CatalogRepositoryInter
     // -----------------------------
     // SINGLE ITEM (UNCHANGED NAME)
     // -----------------------------
+
+
     public function getSingleItem(int $id): ?array
     {
         $stmt = $this->execute(
@@ -22,22 +25,36 @@ class CatalogRepository extends BaseRepository implements CatalogRepositoryInter
             [$id]
         );
 
+        // FIRST RESULT SET
         $item = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$item) {
             return null;
         }
 
-        // keep relation mapping inside repository (DB concern)
+        // VERY IMPORTANT
+        // consume remaining rows from first result set
+        while ($stmt->fetch(PDO::FETCH_ASSOC)) {
+        }
+
+        // move to second result set
         $stmt->nextRowset();
 
+        // SECOND RESULT SET
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $role = strtolower($row['role']);
 
-            // safer initialization (avoid undefined index warnings)
-            if (!isset($item[$role])) {
-                $item[$role] = [];
-            }
+            $role = strtolower(trim($row['role']));
+
+            $map = [
+                'direct' => 'director',
+                'star' => 'star',
+                'author' => 'author',
+                'artist' => 'artist'
+            ];
+
+            $role = $map[$role] ?? $role;
+
+            $item[$role] ??= [];
 
             $item[$role][] = $row['fullname'];
         }
@@ -71,7 +88,12 @@ class CatalogRepository extends BaseRepository implements CatalogRepositoryInter
 
         $stmt = $this->execute($sql, $params);
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(
+            fn($row) => CatalogMapper::toModel($row),
+            $rows
+        );
     }
 
     // -----------------------------
@@ -79,8 +101,13 @@ class CatalogRepository extends BaseRepository implements CatalogRepositoryInter
     // -----------------------------
     public function getRandomCatalog(): array
     {
-        return $this->execute("SELECT * FROM view_random")
+        $rows = $this->execute("SELECT * FROM view_random")
             ->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(
+            fn($row) => CatalogMapper::toModel($row),
+            $rows
+        );
     }
 
     // ==================================================

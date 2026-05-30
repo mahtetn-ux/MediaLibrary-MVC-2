@@ -8,22 +8,29 @@ use App\Request\LoginRequest;
 use App\Response\ServiceResponse;
 use App\Contract\UserRepositoryInterface;
 use App\Service\Validation\UserValidator;
+use App\Exception\ValidationException;
+use App\DTO\UserDTO;
 use App\Model\User;
 use App\DB\Database;
+use App\Exception\AuthenticationException;
+use App\Mapper\UserMapper;
 
 class UserService
 {
     private UserRepository $repo;
     private UserValidator $validator;
+
     public function __construct(?UserRepositoryInterface $repo = null)
     {
         if ($repo === null) {
             $db = Database::getConnection();
             $repo = new UserRepository($db);
         }
+
         $this->repo = $repo;
         $this->validator = new UserValidator();
     }
+
     public function register(RegisterRequest $request): ServiceResponse
     {
         $data = [
@@ -33,69 +40,56 @@ class UserService
             'confirm_password' => $request->confirmPassword
         ];
 
-        // VALIDATE FIRST
-        $errors = $this->validator->validateRegister($data);
+        $this->validator->validateRegister($data);
 
-        if (!empty($errors)) {
-            return ServiceResponse::fail($errors);
-        }
-
-        // CHECK DUPLICATE EMAIL
         if ($this->repo->findByEmail($request->email)) {
-            return ServiceResponse::fail([
+            throw new ValidationException([
                 'email' => 'Email already used'
             ]);
         }
 
-        // CREATE USER ONLY AFTER VALIDATION
         $user = User::create(
             $request->name,
             $request->email,
             $request->password
         );
 
-        // SAVE
         $this->repo->insert([
             'name' => $user->getName(),
             'email' => $user->getEmail(),
             'password' => $user->getPasswordHash()
         ]);
 
-        return ServiceResponse::success(
-            null,
-            'Registered successfully'
-        );
+        return ServiceResponse::success($user);
     }
+
     public function login(LoginRequest $request): ServiceResponse
     {
+        // $errors = $this->validator->validateLogin([
+        //     'email' => $request->email,
+        //     'password' => $request->password
+        // ]);
         $data = [
             'email' => $request->email,
             'password' => $request->password
         ];
 
-        $errors = $this->validator->validateLogin($data);
+        $this->validator->validateLogin($data);
 
-        if (!empty($errors)) {
-            return ServiceResponse::fail($errors);
-        }
+        // if (!empty($errors)) {
+        //     return ServiceResponse::fail($errors);
+        // }
 
         $user = $this->repo->findByEmail($request->email);
 
         if (!$user) {
-            return ServiceResponse::fail([
-                'email' => 'User not found'
-            ]);
+            throw new AuthenticationException('User not found');
         }
 
         if (!$user->verifyPassword($request->password)) {
-            return ServiceResponse::fail([
-                'password' => 'Invalid password'
-            ]);
+            throw new AuthenticationException('Invalid password');
         }
 
-        return ServiceResponse::success(
-            $user,
-            'Login successful'
-        );
+        return ServiceResponse::success(UserMapper::toDTO($user), 'Login successful');
     }
 }

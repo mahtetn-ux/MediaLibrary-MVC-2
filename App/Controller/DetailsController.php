@@ -4,12 +4,14 @@ namespace App\Controller;
 
 use App\Service\CatalogService;
 
+use App\Exception\NotFoundException;
+
 /**
  * Handles displaying detailed information
  * for a single catalog item.
  */
 
-class DetailsController
+class DetailsController extends BaseController
 {
     private CatalogService $catalogService;
 
@@ -27,8 +29,7 @@ class DetailsController
 
         // Redirect if ID is invalid
         if (!$id) {
-            header("Location: " . BASE_URL . "/Public/index.php?page=catalog");
-            exit;
+            throw new NotFoundException("Invalid Item Id");
         }
 
         // Get item data from service
@@ -36,8 +37,9 @@ class DetailsController
 
         // Redirect if item does not exist
         if (empty($item)) {
-            header("Location: " . BASE_URL . "/Public/index.php?page=catalog");
-            exit;
+            throw new NotFoundException(
+                'Item not found'
+            );
         }
 
         // Page information
@@ -45,6 +47,10 @@ class DetailsController
         $section   = $item['category'];
 
         // Load details view
-        require BASE_PATH . '/view/details.php';
+        $this->view('details', compact(
+            'item',
+            'pageTitle',
+            'section'
+        ));
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Repository\CatalogRepository;
+use App\Mapper\CatalogMapper;
 use App\DB\Database;
 
 class CatalogService extends BaseService
@@ -40,11 +41,16 @@ class CatalogService extends BaseService
 
         $pagination = $this->buildPagination($totalItems, $currentPage);
 
-        $catalog = $this->repo->getCatalog(
+        $catalogModels = $this->repo->getCatalog(
             $section,
             $search,
             $pagination['limit'],
             $pagination['offset']
+        );
+
+        $catalog = array_map(
+            fn($item) => CatalogMapper::toDTO($item),
+            $catalogModels
         );
 
         return [
@@ -80,7 +86,12 @@ class CatalogService extends BaseService
 
     public function getRandomCatalog(): array
     {
-        return $this->repo->getRandomCatalog();
+        $models = $this->repo->getRandomCatalog();
+
+        return array_map(
+            fn($item) => CatalogMapper::toDTO($item),
+            $models
+        );
     }
     // -----------------------------
     // SEARCH

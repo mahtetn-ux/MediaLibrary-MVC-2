@@ -2,13 +2,17 @@
 
 namespace App\Service\Validation;
 
+use App\Exception\AuthenticationException;
+use App\Exception\ValidationException;
+use PHPMailer\Test\PHPMailer\ValidateAddressCustomValidatorTest;
+
 class UserValidator extends BaseValidator
 {
-    public function validateRegister(array $data): array
+    public function validateRegister(array $data): void
     {
         $this->errors = []; // Reset errors before validation
         $this->required('name', $data['name'] ?? '');
-        $this->min('name', $data['name'] ?? '', 2);
+        $this->min('name', $data['name'] ?? '', 3);
         $this->max('name', $data['name'] ?? '', 50);
 
         $this->required('email', $data['email'] ?? '');
@@ -28,10 +32,13 @@ class UserValidator extends BaseValidator
             $data['password'] ?? ''
         );
 
-        return $this->errors();
+        $errors = $this->errors();
+        if (!empty($errors)) {
+            throw new ValidationException($errors);
+        }
     }
 
-    public function validateLogin(array $data): array
+    public function validateLogin(array $data): void
     {
         $this->errors = []; // Reset errors before validation
         $this->required('email', $data['email'] ?? '');
@@ -39,6 +46,9 @@ class UserValidator extends BaseValidator
 
         $this->required('password', $data['password'] ?? '');
 
-        return $this->errors();
+        $errors = $this->errors();
+        if (!empty($errors)) {
+            throw new ValidationException($errors);
+        }
     }
 }

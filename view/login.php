@@ -8,14 +8,23 @@
 
         <form method="POST" action="">
 
+            <?php
+
+            $errors = $_SESSION['errors'] ?? [];
+            $old = $_SESSION['old'] ?? [];
+
+            unset($_SESSION['errors']);
+            unset($_SESSION['old']);
+
+            ?>
             <div class="auth-group">
                 <label>Email</label>
 
-                <input type="email" name="email">
+                <input type="email" name="email" value="<?= htmlspecialchars($old['email'] ?? '') ?>">
 
-                <?php if (!empty($error['email'])): ?>
+                <?php if (!empty($errors['email'])): ?>
                     <small style="color:red">
-                        <?= htmlspecialchars($error['email']) ?>
+                        <?= htmlspecialchars($errors['email']) ?>
                     </small>
                 <?php endif; ?>
             </div>
@@ -25,9 +34,9 @@
 
                 <input type="password" name="password">
 
-                <?php if (!empty($error['password'])): ?>
+                <?php if (!empty($errors['password'])): ?>
                     <small style="color:red">
-                        <?= htmlspecialchars($error['password']) ?>
+                        <?= htmlspecialchars($errors['password']) ?>
                     </small>
                 <?php endif; ?>
             </div>

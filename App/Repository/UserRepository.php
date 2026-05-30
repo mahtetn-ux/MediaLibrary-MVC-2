@@ -2,10 +2,11 @@
 
 namespace App\Repository;
 
+use App\Contract\UserRepositoryInterface;
 use App\Model\User;
 use PDO;
 
-class UserRepository extends BaseRepository
+class UserRepository extends BaseRepository implements UserRepositoryInterface
 {
     public function __construct(PDO $db)
     {
@@ -32,7 +33,9 @@ class UserRepository extends BaseRepository
             "SELECT * FROM users WHERE id = ?",
             [$id]
         );
-
-        return $data ? User::fromArray($data) : null;
+        if (!$data) {
+            return null;
+        }
+        return User::fromArray($data);
     }
 }

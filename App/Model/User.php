@@ -9,12 +9,7 @@ class User
     private string $email;
     private string $passwordHash;
 
-    // ----------------------------
-    // PRIVATE CONSTRUCTOR (IMPORTANT)
-    // ----------------------------
-    private function __construct() {
-        
-    }
+    private function __construct() {}
 
     // ----------------------------
     // FACTORY: CREATE (REGISTRATION)
@@ -30,63 +25,31 @@ class User
         return $user;
     }
 
-    // ----------------------------
-    // FACTORY: FROM DATABASE
-    // ----------------------------
     public static function fromArray(array $data): self
     {
         $user = new self();
 
-        $user->id = isset($data['id']) ? (int)$data['id'] : null;
+        $user->id = $data['id'] ?? null;
         $user->name = $data['name'];
         $user->email = $data['email'];
-
-        // IMPORTANT: already hashed password from DB
         $user->passwordHash = $data['password'];
 
         return $user;
     }
 
-    // ----------------------------
-    // GETTERS
-    // ----------------------------
+
     public function getId(): ?int
     {
         return $this->id;
     }
-
     public function getName(): string
     {
         return $this->name;
     }
-
     public function getEmail(): string
     {
         return $this->email;
     }
-
-    public function verifyPassword(string $password): bool
-    {
-        return password_verify($password, $this->passwordHash);
-    }
-
-    public function getPasswordHash(): string
-    {
-        return $this->passwordHash;
-    }
-
-    // ----------------------------
-    // SETTERS (ENCAPSULATION)
-    // ----------------------------
-    public function setId(int $id): void
-    {
-        if ($this->id !== null) {
-            throw new \LogicException("ID already set");
-        }
-
-        $this->id = $id;
-    }
-
     public function setName(string $name): void
     {
         if (strlen($name) < 3) {
@@ -114,15 +77,13 @@ class User
         $this->passwordHash = password_hash($passwordPlain, PASSWORD_BCRYPT);
     }
 
-    // ----------------------------
-    // OUTPUT CONTROL (DTO STYLE)
-    // ----------------------------
-    public function toArray(): array
+    public function verifyPassword(string $password): bool
     {
-        return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'email' => $this->email
-        ];
+        return password_verify($password, $this->passwordHash);
+    }
+
+    public function getPasswordHash(): string
+    {
+        return $this->passwordHash;
     }
 }

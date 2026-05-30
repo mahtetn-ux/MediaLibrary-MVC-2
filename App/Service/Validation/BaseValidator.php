@@ -19,7 +19,7 @@ class BaseValidator
             $this->errors[$field] =
                 "$field must be at least $min characters";
         }
-    }
+    } 
 
     protected function max(string $field, $value, int $max): void
     {

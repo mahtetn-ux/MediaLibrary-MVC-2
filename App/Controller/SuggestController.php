@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Service\MailService;
 use App\Service\FormatService;
 use App\Controller\Traits\SuggestionMailTrait;
+use App\Exception\AuthenticationException;
 
 require_once BASE_PATH . '/vendor/autoload.php';
 
@@ -13,7 +14,7 @@ require_once BASE_PATH . '/vendor/autoload.php';
 // require_once BASE_PATH . '/App/Service/FormatService.php';
 // require_once BASE_PATH . '/App/Controller/Traits/SuggestionMailTrait.php';
 
-class SuggestController
+class SuggestController extends BaseController
 {
     use SuggestionMailTrait;
 
@@ -82,9 +83,8 @@ class SuggestController
 
         try {
             $this->mailService->sendEmail($data['name'], $data['email'], $_ENV['MAIL_FROM_EMAIL'], $subject, $body);
-            header("Location: index.php?page=suggest&status=thanks");
-            exit;
-        } catch (Exception $e) {
+            $this->redirect("index.php?page=suggest&status=thanks");
+        } catch (AuthenticationException $e) {
             $data['error_message'] = $e->getMessage();
         }
 
